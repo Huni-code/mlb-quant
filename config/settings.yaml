@@ -1,0 +1,122 @@
+# ============================================================
+# MLB Quant Predictive System — 전역 설정
+# 모든 하드코딩을 금지. 값은 반드시 이 파일에서 관리.
+# ============================================================
+
+project:
+  name: "mlb_quant"
+  version: "0.1.0"
+
+# --- 데이터 경로 ---
+paths:
+  raw:        "data/raw"
+  snapshots:  "data/snapshots"
+  processed:  "data/processed"
+  models:     "models"
+
+# --- 시즌 범위 ---
+data:
+  season_start: 2022          # MVP 범위: 2022-2025 (pitch clock regime 이후 데이터)
+  season_end:   2025          # 2025 OOT 검증 추가 (2026-04-14)
+  regime_change_year: 2023    # 피치 클락 / 시프트 제한 도입
+
+# --- 시계열 분리 기준 ---
+split:
+  train_years:         [2022, 2023]   # Train 범위 시즌 목록
+  test_year:           2024           # Test 시즌 (최종 1회만 사용)
+  val_start_date:      "2023-08-01"   # Early Stopping 전용 Validation 시작일 (Aug 2023)
+  holdout_start_date:  "2023-09-01"   # Stacking OOF 생성용 Holdout 시작일 (Sep+ 2023)
+
+# --- 피처 엔지니어링 ---
+features:
+  rolling_windows: [28, 90, 162]   # 롤링 윈도우 (일 단위)
+  park_factor_years: 3              # 파크 팩터 계산 연도 수
+  bullpen_fatigue_days: 3           # 불펜 피로도 집계 기간 (일)
+
+# --- 모델 하이퍼파라미터 기본값 ---
+models:
+  xgboost:
+    objective: "binary:logistic"
+    eval_metric: "logloss"
+    max_depth: 4
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 20
+    n_estimators: 1000
+    early_stopping_rounds: 50
+
+  lightgbm:
+    objective: "binary"
+    metric: "binary_logloss"
+    num_leaves: 15
+    learning_rate: 0.05
+    min_data_in_leaf: 20
+    n_estimators: 1000
+    early_stopping_rounds: 50
+
+  catboost:
+    loss_function: "Logloss"
+    depth: 4
+    learning_rate: 0.05
+    iterations: 1000
+    early_stopping_rounds: 50
+
+  cv:
+    n_splits: 2               # Expanding Window 2-fold (Fold1: 2022→2023H1, Fold2: 2022+2023H1→val)
+
+# --- 확률 교정 ---
+calibration:
+  method: "isotonic"          # "isotonic" 또는 "sigmoid"
+  min_samples_isotonic: 1000  # Isotonic 사용 최소 샘플 수
+
+# --- 백테스팅 ---
+backtesting:
+  bookmaker: "pinnacle"       # 벤치마크 북메이커
+  vig_method: "shin"          # De-Vig 방법: "shin" 또는 "basic"
+
+  # 오즈 데이터 소스: (B) sportsbookreviewsonline.com 무료 CSV
+  #   - ML(Moneyline) + Total 라인 포함 (2019-2024 MLB)
+  #   - F5 라인 없음 → F5는 Full Game Total에서 비례 추정
+  #   - 수집: Phase 8에서 CSV 다운로드 후 data/raw/odds_{year}.parquet 저장
+  odds_source: "sbro"         # sportsbookreviewsonline
+  odds_available_from: 2019   # 무료 데이터 시작 연도
+
+# --- 리스크 관리 ---
+risk:
+  kelly_fraction: 0.15        # Fractional Kelly — 0.10~0.15 권고 (AUC 0.56, 초기 운영)
+                              # 변경 이력: 0.25 → 0.15 (2026-04-14, RISK2 민감도 분석)
+  # min_edge_threshold: 0.05  # deprecated — model_inference.ev_filter_threshold(0.07) 사용
+  max_bet_fraction: 0.05      # 단일 경기 최대 베팅 비율 (자산의 5%)
+  max_daily_loss: 0.10        # 일일 최대 손실 한도 (자산의 10%)
+  max_portfolio_kelly: 0.15   # 당일 전체 Kelly 합산 상한 (systematic 리스크 집중 방지)
+  circuit_breaker_nan_threshold: 0.40  # 피처 NaN 상한 (시즌 초반 rolling 희소성 허용, 4~5월)
+  circuit_breaker_join_rate:     0.80  # 오즈 조인율 하한
+  max_home_ml: 200            # 홈팀 ML 오즈 상한 (+200 초과 극단 언더독 제외)
+                              # 변경 이력: None → 200 (2026-04-14, 팀 편향 분석 후 노이즈 제거)
+  slippage: 0.02              # closing line 대비 실제 체결 배당 하락 가정 (2%)
+                              # Phase 10 실전 운용 기준값. 재조정 시 백테스트 재실행 필요
+
+# --- 추론 파이프라인 ---
+model_inference:
+  use_stacking:        true
+  use_calibration:     false          # OOT overfit 확인 → 비활성화 (2026-04-14)
+  calibration_method:  "isotonic"     # 비활성화되어도 실험 기록 유지
+  active_meta_model:   "logistic_regression_l2"
+  ev_filter_threshold: 0.07           # EV_bet 기준. sweep CI>0 구간 0.02~0.15 전체 안정
+                                    # 0.07: ROI/n_bets 균형점. 실 오즈 연동 후 재조정 예정
+
+# --- MLOps ---
+mlops:
+  mlflow_tracking_uri: "mlruns"
+  psi_threshold_warning: 0.10   # PSI 경고 임계값
+  psi_threshold_retrain: 0.20   # PSI 재학습 트리거 임계값
+  psi_check_interval_days: 7    # PSI 체크 주기
+  psi_known_exceptions:         # 구조적 변화 피처 — retrain 트리거 제외
+    - is_pitch_clock            # 2023 피치 클락 도입으로 train/live 값 구조적 불일치
+    - is_shift_restricted       # 2023 시프트 제한으로 train/live 값 구조적 불일치
+
+# --- 로깅 ---
+logging:
+  level: "INFO"               # DEBUG / INFO / WARNING / ERROR
+  dir: "logs"

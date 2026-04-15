@@ -1,0 +1,57 @@
+# 가상환경
+.venv/
+venv/
+env/
+
+# Python 캐시
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# 데이터 (절대 커밋 금지 — repo 수백 GB 방지)
+data/raw/
+data/snapshots/
+data/processed/
+
+# 로그
+logs/
+*.log                  # logs/ 밖에서 생성되는 로그 파일 대비
+
+# MLflow 로컬 저장소
+mlruns/
+
+# 학습된 모델 바이너리
+models/*.pkl
+models/*.cbm
+models/*.bin
+models/*.json
+models/*.txt
+models/*.parquet
+
+# CatBoost 학습 로그
+catboost_info/
+
+# 일일 예측 결과 / execution log
+data/daily/
+
+# API 키 (절대 커밋 금지)
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# pytest / coverage 결과물
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

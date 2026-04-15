@@ -1,0 +1,46 @@
+# ============================================================
+# MLB Quant Predictive System — Dependencies
+# Python 3.12 (전 패키지 호환 확인 완료)
+#
+# 버전 핀 전략:
+#   - 핵심 패키지(pandas, numpy 등): major 버전 고정 (~=)
+#   - 데이터 수집(pybaseball): 최소 버전 지정 (>=)
+#   - 상호 의존성 있는 패키지(pyarrow↔mlflow): 정확히 고정 (==)
+# ============================================================
+
+# --- 데이터 수집 ---
+pybaseball>=2.2.7              # Statcast, FanGraphs, Baseball-Reference 스크래퍼
+requests>=2.31.0,<3.0          # Weather API HTTP 요청
+python-dotenv>=1.0.0,<2.0      # API 키 환경변수 관리
+
+# --- 데이터 처리 ---
+pandas>=2.2.0,<3.0
+numpy>=1.26.0,<2.0             # pyarrow/pybaseball 호환성 이슈 방지
+pyarrow==15.0.2                # mlflow 2.13.0이 pyarrow<16 요구 → 정확히 고정
+
+# --- 머신러닝 ---
+scikit-learn>=1.4.0,<2.0
+xgboost>=2.0.0,<3.0
+lightgbm>=4.3.0,<5.0
+catboost>=1.2.5,<2.0
+
+# --- 확률 교정 & 통계 ---
+scipy>=1.13.0,<2.0
+
+# --- 모델 해석 ---
+shap>=0.45.0,<1.0
+
+# --- 시각화 ---
+matplotlib>=3.8.0,<4.0
+seaborn>=0.13.0,<1.0
+
+# --- 실험 추적 ---
+mlflow==2.13.0                 # pyarrow 버전 의존성 → 정확히 고정
+
+# --- 설정 관리 ---
+pyyaml>=6.0.0,<7.0
+setuptools==69.5.1             # mlflow의 pkg_resources 의존성 해결 (82.x에서 pkg_resources 제거됨)
+
+# --- 테스트 ---
+pytest>=8.2.0,<9.0
+pytest-cov>=5.0.0,<6.0

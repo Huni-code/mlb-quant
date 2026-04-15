@@ -1,0 +1,26 @@
+[project]
+name = "mlb_quant"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"   # 3.11 이하에서 setuptools/mlflow 조합 미검증
+
+[tool.pytest.ini_options]
+# 테스트 디렉토리
+testpaths = ["tests"]
+
+# 프로젝트 루트를 pythonpath에 추가 — "from pipeline import ..." 같은 절대 import 가능
+pythonpath = ["."]
+
+# 테스트 파일 패턴
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+# 출력 설정
+addopts = "-v --tb=short --cov=. --cov-report=term-missing --cov-omit=.venv/*,tests/*"
+
+[tool.coverage.run]
+omit = [
+    ".venv/*",
+    "tests/*",
+    "notebooks/*",
+]
