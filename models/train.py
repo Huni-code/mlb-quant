@@ -57,6 +57,9 @@ _FEATURE_COLS: list[str] = [
     "home_sp_era_season", "home_sp_k9_season", "home_sp_bb9_season", "home_sp_ip_season",
     "away_sp_era_L5", "away_sp_k9_L5", "away_sp_bb9_L5", "away_sp_ip_L5",
     "away_sp_era_season", "away_sp_k9_season", "away_sp_bb9_season", "away_sp_ip_season",
+    # differential (상대 강도 차이 — home underdog calibration 개선)
+    "sp_era_diff_L5", "sp_k9_diff_L5", "sp_bb9_diff_L5", "sp_ip_diff_L5",
+    "bat_woba_vs_rhp_diff_L15", "bat_woba_vs_lhp_diff_L15",
     # regime
     "is_pitch_clock", "is_shift_restricted",
     # park

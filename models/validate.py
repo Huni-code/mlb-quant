@@ -47,7 +47,7 @@ _FLAT_PAYOUT         = 100/110  # 1승당 수익 (단위 배팅 기준)
 # ---------------------------------------------------------------------------
 
 def _load_test_data() -> tuple[pd.DataFrame, np.ndarray]:
-    """2024 test split, action 경기만 로드."""
+    """test split (현재 2025), action 경기만 로드."""
     ds = load_processed("dataset")
     test = ds[(ds["split"] == "test") & (~ds["is_no_action"])].copy()
     test["date"] = pd.to_datetime(test["date"])

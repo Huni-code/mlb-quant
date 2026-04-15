@@ -22,8 +22,8 @@ data:
 
 # --- 시계열 분리 기준 ---
 split:
-  train_years:         [2022, 2023]   # Train 범위 시즌 목록
-  test_year:           2024           # Test 시즌 (최종 1회만 사용)
+  train_years:         [2022, 2023, 2024]   # Train 범위 시즌 목록 (2024 추가 — 시장 적응 패턴 학습)
+  test_year:           2025                  # Test 시즌 (최종 1회만 사용)
   val_start_date:      "2023-08-01"   # Early Stopping 전용 Validation 시작일 (Aug 2023)
   holdout_start_date:  "2023-09-01"   # Stacking OOF 생성용 Holdout 시작일 (Sep+ 2023)
 

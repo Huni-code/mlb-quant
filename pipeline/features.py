@@ -490,6 +490,21 @@ def build_features(
         .merge(sp_feats,      on='game_pk', how='left')
     )
 
+    # 3-6: Differential Features (상대 강도 차이)
+    # 음수 = 홈팀 투수가 더 좋음 (ERA 낮음 / BB9 낮음)
+    # 양수 = 홈팀 투수가 나쁨 (ERA 높음 / BB9 높음)
+    features['sp_era_diff_L5'] = features['home_sp_era_L5']  - features['away_sp_era_L5']
+    features['sp_k9_diff_L5']  = features['home_sp_k9_L5']   - features['away_sp_k9_L5']
+    features['sp_bb9_diff_L5'] = features['home_sp_bb9_L5']  - features['away_sp_bb9_L5']
+    features['sp_ip_diff_L5']  = features['home_sp_ip_L5']   - features['away_sp_ip_L5']
+    # 양수 = 홈팀 타선이 더 강함
+    features['bat_woba_vs_rhp_diff_L15'] = (
+        features['home_bat_woba_vs_rhp_L15'] - features['away_bat_woba_vs_rhp_L15']
+    )
+    features['bat_woba_vs_lhp_diff_L15'] = (
+        features['home_bat_woba_vs_lhp_L15'] - features['away_bat_woba_vs_lhp_L15']
+    )
+
     # 3-7: Regime Change Flag
     # 2023년 pitch clock 도입 + 수비 시프트 제한 동시 시행
     features['is_pitch_clock']      = (features['season'] >= 2023).astype('bool')
